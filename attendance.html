@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Employee attendance management — Homekart CRM">
+  <title>Attendance — Homekart CRM</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <div class="sidebar-overlay"></div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">Homekart</div>
+        <div class="brand-sub">CRM System</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="properties.html"><span class="nav-icon">🏠</span> Properties</a>
+        <a href="leads.html"><span class="nav-icon">📞</span> Leads</a>
+        <div class="nav-section" style="margin-top:1rem;">Management</div>
+        <a href="employees.html"><span class="nav-icon">👨‍💼</span> Employees</a>
+        <a href="attendance.html"><span class="nav-icon">📅</span> Attendance</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="sidebar-user-avatar">A</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Loading…</div>
+            <div class="user-role" id="sidebar-user-role">—</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN ========== -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="flex items-center">
+          <button class="hamburger" id="hamburger">☰</button>
+          <h1 class="page-title">Attendance</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="openChangePassword()" style="margin-right:0.5rem;">🔑 Change Password</button>
+          <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+
+        <!-- ═══════════════════════════════════ -->
+        <!--  EMPLOYEE VIEW — Check In Section  -->
+        <!-- ═══════════════════════════════════ -->
+        <div id="employee-checkin-section" style="display:none;">
+          <div class="section-header">
+            <h2>📸 Daily Check-In</h2>
+          </div>
+
+          <!-- Check-in Status Card -->
+          <div id="checkin-status" class="checkin-status-card">
+            <p style="color:var(--text-muted);">Loading your check-in status…</p>
+          </div>
+
+          <!-- Camera Capture UI (hidden until check-in clicked) -->
+          <div id="camera-section" style="display:none;">
+            <div class="camera-wrapper">
+              <video id="camera-feed" autoplay playsinline></video>
+              <canvas id="camera-canvas" style="display:none;"></canvas>
+              <div id="selfie-preview-wrap" style="display:none;">
+                <img id="selfie-preview" alt="Selfie Preview">
+              </div>
+            </div>
+            <div id="location-info" style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-muted);">
+              📍 Fetching your location…
+            </div>
+            <div class="flex gap-1" style="margin-top:1rem;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btn-capture" onclick="captureSelfie()">📷 Capture Selfie</button>
+              <button class="btn btn-outline btn-sm" id="btn-retake" onclick="retakeSelfie()" style="display:none;">🔄 Retake</button>
+              <button class="btn btn-success btn-sm" id="btn-submit-checkin" onclick="submitCheckin()" style="display:none;">✓ Submit Check-In</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelCamera()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!--  ADMIN VIEW — Review Check-Ins     -->
+        <!-- ═══════════════════════════════════ -->
+        <div id="admin-attendance-section" style="display:none;">
+
+          <!-- Pending Check-Ins -->
+          <div class="section-header">
+            <h2>🕐 Pending Check-Ins</h2>
+            <div class="flex items-center gap-1">
+              <input type="date" id="admin-date-filter" class="form-control" style="max-width:180px;">
+            </div>
+          </div>
+
+          <div id="pending-checkins-grid" class="checkin-grid">
+            <p style="color:var(--text-muted);padding:1rem;">Loading…</p>
+          </div>
+
+          <!-- Approved / All Records -->
+          <div class="section-header" style="margin-top:2.5rem;">
+            <h2>✅ Today's Attendance</h2>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Employee</th>
+                  <th>Time</th>
+                  <th>Location</th>
+                  <th>Selfie</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-records-tbody">
+                <tr><td colspan="7" class="no-data">No records yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== SELFIE VIEWER MODAL ========== -->
+  <div class="modal-overlay" id="selfie-modal">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 id="selfie-modal-title">Employee Check-In</h3>
+        <button class="modal-close" onclick="closeModal('selfie-modal')">&times;</button>
+      </div>
+      <div id="selfie-modal-body" style="text-align:center;">
+        <img id="selfie-modal-img" style="max-width:100%;border-radius:8px;margin-bottom:1rem;" alt="Selfie">
+        <div id="selfie-modal-info"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('selfie-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CHANGE PASSWORD MODAL ========== -->
+  <div class="modal-overlay" id="change-password-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Change Password</h3>
+        <button class="modal-close" onclick="closeModal('change-password-modal')">&times;</button>
+      </div>
+      <form id="change-password-form">
+        <div class="form-group">
+          <label for="cp-current">Current Password</label>
+          <input type="password" id="cp-current" class="form-control" placeholder="Enter current password" required>
+        </div>
+        <div class="form-group">
+          <label for="cp-new">New Password</label>
+          <input type="password" id="cp-new" class="form-control" placeholder="Min 6 characters" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="cp-confirm">Confirm New Password</label>
+          <input type="password" id="cp-confirm" class="form-control" placeholder="Re-enter new password" required minlength="6">
+        </div>
+        <p id="cp-error" class="error-text"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('change-password-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/attendance.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage leads and track status — Homekart CRM">
+  <title>Leads — Homekart CRM</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <div class="sidebar-overlay"></div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">Homekart</div>
+        <div class="brand-sub">CRM System</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+        <a href="properties.html"><span class="nav-icon">🏠</span> Properties</a>
+        <a href="leads.html"><span class="nav-icon">📞</span> Leads</a>
+        <div class="nav-section" style="margin-top:1rem;">Management</div>
+        <a href="employees.html"><span class="nav-icon">👨‍💼</span> Employees</a>
+        <a href="attendance.html"><span class="nav-icon">📅</span> Attendance</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="sidebar-user-avatar">A</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Loading…</div>
+            <div class="user-role" id="sidebar-user-role">—</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN ========== -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="flex items-center">
+          <button class="hamburger" id="hamburger">☰</button>
+          <h1 class="page-title">Leads</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="openChangePassword()" style="margin-right:0.5rem;">🔑 Change Password</button>
+          <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="page-content">
+
+        <!-- Lead Stats Cards -->
+        <div class="summary-cards" style="margin-bottom:1.5rem;">
+          <div class="summary-card">
+            <div class="card-icon blue">📞</div>
+            <div class="card-value" id="stat-total-leads">0</div>
+            <div class="card-label">Total Leads</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-icon blue">🆕</div>
+            <div class="card-value" id="stat-new-leads">0</div>
+            <div class="card-label">New</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-icon orange">⏳</div>
+            <div class="card-value" id="stat-progress-leads">0</div>
+            <div class="card-label">In Progress</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-icon green">✅</div>
+            <div class="card-value" id="stat-closed-leads">0</div>
+            <div class="card-label">Closed</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2>All Leads</h2>
+          <div class="flex gap-1" style="flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="exportLeadsToExcel()" data-role="admin" title="Export to Excel">📥 Export Excel</button>
+            <button class="btn btn-primary btn-sm" onclick="openAddLead()" data-role="admin">+ Add Lead</button>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="lead-search" placeholder="Search by name, phone, requirement…">
+          </div>
+          <select id="lead-filter-status">
+            <option value="all">All Status</option>
+            <option value="New">New</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <select id="lead-filter-assignee">
+            <option value="all">All Employees</option>
+            <option value="unassigned">Unassigned</option>
+          </select>
+        </div>
+
+        <!-- Leads Table -->
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="sortable">Name</th>
+                <th>Phone</th>
+                <th>Requirement</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Follow-Up</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody">
+              <tr><td colspan="8" class="no-data"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== ADD/EDIT LEAD MODAL ========== -->
+  <div class="modal-overlay" id="lead-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="lead-modal-title">Add Lead</h3>
+        <button class="modal-close" onclick="closeModal('lead-modal')">&times;</button>
+      </div>
+
+      <form id="lead-form">
+        <div class="form-group">
+          <label for="lead-name">Lead Name *</label>
+          <input type="text" id="lead-name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+        </div>
+
+        <div class="form-group">
+          <label for="lead-phone">Phone Number</label>
+          <input type="tel" id="lead-phone" class="form-control" placeholder="e.g. 9876543210">
+        </div>
+
+        <div class="form-group">
+          <label for="lead-email">Email</label>
+          <input type="email" id="lead-email" class="form-control" placeholder="e.g. rahul@gmail.com">
+        </div>
+
+        <div class="form-group">
+          <label for="lead-source">Source</label>
+          <select id="lead-source" class="form-control">
+            <option value="">— Select —</option>
+            <option value="Website">Website</option>
+            <option value="Walk-In">Walk-In</option>
+            <option value="Referral">Referral</option>
+            <option value="Social Media">Social Media</option>
+            <option value="99acres">99acres</option>
+            <option value="MagicBricks">MagicBricks</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="lead-requirement">Requirement</label>
+          <input type="text" id="lead-requirement" class="form-control" placeholder="e.g. Looking for 2BHK in Noida">
+        </div>
+
+        <div class="form-group">
+          <label for="lead-budget">Budget (₹)</label>
+          <input type="text" id="lead-budget" class="form-control" placeholder="e.g. 50L - 80L">
+        </div>
+
+        <div class="form-group">
+          <label for="lead-status">Status</label>
+          <select id="lead-status" class="form-control">
+            <option value="New">🆕 New</option>
+            <option value="Contacted">📞 Contacted</option>
+            <option value="Site Visit">🏠 Site Visit Scheduled</option>
+            <option value="Negotiation">💰 Negotiation</option>
+            <option value="Closed Won">✅ Closed Won</option>
+            <option value="Closed Lost">❌ Closed Lost</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="lead-assignee">Assign to Employee</label>
+          <select id="lead-assignee" class="form-control">
+            <option value="">— Unassigned —</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="lead-followup">Follow-Up Date</label>
+          <input type="date" id="lead-followup" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="lead-notes">Notes</label>
+          <textarea id="lead-notes" class="form-control" rows="3" placeholder="Any additional notes…" style="resize:vertical;"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('lead-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== LEAD DETAIL MODAL ========== -->
+  <div class="modal-overlay" id="lead-detail-modal">
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-header">
+        <h3 id="lead-detail-title">Lead Details</h3>
+        <button class="modal-close" onclick="closeModal('lead-detail-modal')">&times;</button>
+      </div>
+      <div id="lead-detail-body"></div>
+
+      <!-- Comments Section -->
+      <div class="lead-comments-section">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--text-primary);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.5px;">💬 Comments</div>
+        <div id="lead-comments-list" class="lead-comments-list">
+          <div style="color:var(--text-muted);font-size:0.82rem;padding:0.5rem 0;">No comments yet.</div>
+        </div>
+        <div class="lead-comment-input-wrap">
+          <input type="text" id="lead-comment-input" class="form-control" placeholder="Add a comment…" style="flex:1;">
+          <button class="btn btn-primary btn-sm" id="btn-add-comment" onclick="addComment()">
+            Send
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('lead-detail-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CHANGE PASSWORD MODAL ========== -->
+  <div class="modal-overlay" id="change-password-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Change Password</h3>
+        <button class="modal-close" onclick="closeModal('change-password-modal')">&times;</button>
+      </div>
+      <form id="change-password-form">
+        <div class="form-group">
+          <label for="cp-current">Current Password</label>
+          <input type="password" id="cp-current" class="form-control" placeholder="Enter current password" required>
+        </div>
+        <div class="form-group">
+          <label for="cp-new">New Password</label>
+          <input type="password" id="cp-new" class="form-control" placeholder="Min 6 characters" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="cp-confirm">Confirm New Password</label>
+          <input type="password" id="cp-confirm" class="form-control" placeholder="Re-enter new password" required minlength="6">
+        </div>
+        <p id="cp-error" class="error-text"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('change-password-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SheetJS for Excel Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/leads.js"></script>
+</body>
+</html>

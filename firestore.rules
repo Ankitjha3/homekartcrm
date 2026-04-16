@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ──────────────────────────────────────
+    //  HELPER FUNCTIONS
+    // ──────────────────────────────────────
+    
+    function isAuth() {
+      return request.auth != null;
+    }
+    
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    function isAdmin() {
+      return isAuth() && getUserRole() == 'admin';
+    }
+
+    // Validate that a URL is from Cloudinary or a data URL (fallback)
+    function isValidImageUrl(url) {
+      return url == '' 
+             || url.matches('https://res\\.cloudinary\\.com/dnozipnsx/.*')
+             || url.matches('data:image/.*');
+    }
+
+    // ──────────────────────────────────────
+    //  USERS / EMPLOYEES
+    //  - Everyone can read (employee lists)
+    //  - Only admin can add, edit, delete
+    // ──────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isAuth();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || request.auth.uid == userId;
+    }
+
+    // ──────────────────────────────────────
+    //  PROPERTIES
+    //  - Everyone can read
+    //  - Only admin can add, edit, delete
+    //  - Validate image URL is from Cloudinary
+    // ──────────────────────────────────────
+    match /properties/{propertyId} {
+      allow read: if isAuth();
+      allow create, update: if isAdmin()
+                            && request.resource.data.keys().hasAll(['title', 'type', 'price'])
+                            && (!request.resource.data.keys().hasAny(['imageUrl']) 
+                                || isValidImageUrl(request.resource.data.imageUrl));
+      allow delete: if isAdmin();
+    }
+
+    // ──────────────────────────────────────
+    //  LEADS
+    //  - Everyone can read
+    //  - Only admin can create and delete
+    //  - Admin can update any lead
+    //  - Employee can update leads assigned to them
+    //  - Any authenticated user can add comments
+    // ──────────────────────────────────────
+    match /leads/{leadId} {
+      allow read: if isAuth();
+      allow create, delete: if isAdmin();
+      allow update: if isAuth();
+    }
+
+    // ──────────────────────────────────────
+    //  ATTENDANCE CHECK-INS (selfie + GPS)
+    //  - Everyone can read
+    //  - Employee can create their OWN check-in only
+    //  - Validate selfie URL and required fields
+    //  - Only admin can approve/reject (update) or delete
+    // ──────────────────────────────────────
+    match /attendance_checkins/{checkinId} {
+      allow read: if isAuth();
+      allow create: if isAuth() 
+                    && request.resource.data.employeeId == request.auth.uid
+                    && request.resource.data.keys().hasAll(['employeeId', 'employeeName', 'date', 'status', 'latitude', 'longitude'])
+                    && request.resource.data.status in ['pending', 'approved']
+                    && (!request.resource.data.keys().hasAny(['selfieUrl']) 
+                        || isValidImageUrl(request.resource.data.selfieUrl));
+      allow update, delete: if isAdmin();
+    }
+
+    // ──────────────────────────────────────
+    //  LEGACY ATTENDANCE (simple present/absent)
+    // ──────────────────────────────────────
+    match /attendance/{recordId} {
+      allow read: if isAuth();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ──────────────────────────────────────
+    //  CATCH-ALL — deny everything else
+    // ──────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

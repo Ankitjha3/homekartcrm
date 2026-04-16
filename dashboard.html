@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Homekart CRM Dashboard — Overview of properties, leads and employees">
+  <title>Dashboard — Homekart CRM</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">Homekart</div>
+        <div class="brand-sub">CRM System</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="dashboard.html">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="properties.html">
+          <span class="nav-icon">🏠</span> Properties
+        </a>
+        <a href="leads.html">
+          <span class="nav-icon">📞</span> Leads
+        </a>
+
+        <div class="nav-section" style="margin-top:1rem;">Management</div>
+        <a href="employees.html">
+          <span class="nav-icon">👨‍💼</span> Employees
+        </a>
+        <a href="attendance.html">
+          <span class="nav-icon">📅</span> Attendance
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="sidebar-user-avatar">A</div>
+          <div>
+            <div class="user-name" id="sidebar-user-name">Loading…</div>
+            <div class="user-role" id="sidebar-user-role">—</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="flex items-center">
+          <button class="hamburger" id="hamburger">☰</button>
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="openChangePassword()" style="margin-right:0.5rem;">🔑 Change Password</button>
+          <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="page-content">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+          <div class="summary-card">
+            <div class="card-icon purple">🏠</div>
+            <div class="card-value" id="stat-properties">0</div>
+            <div class="card-label">Total Properties</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="card-icon green">📞</div>
+            <div class="card-value" id="stat-leads">0</div>
+            <div class="card-label">Total Leads</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="card-icon blue">👨‍💼</div>
+            <div class="card-value" id="stat-employees">0</div>
+            <div class="card-label">Employees</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="card-icon orange">📅</div>
+            <div class="card-value" id="stat-attendance">0</div>
+            <div class="card-label">Present Today</div>
+          </div>
+        </div>
+
+        <!-- Lead Status Breakdown -->
+        <div class="section-header">
+          <h2>Lead Status Breakdown</h2>
+        </div>
+        <div class="summary-cards" style="margin-bottom:2rem;">
+          <div class="summary-card">
+            <div class="card-icon blue">🆕</div>
+            <div class="card-value" id="stat-leads-new">0</div>
+            <div class="card-label">New Leads</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-icon orange">⏳</div>
+            <div class="card-value" id="stat-leads-progress">0</div>
+            <div class="card-label">In Progress</div>
+          </div>
+          <div class="summary-card">
+            <div class="card-icon green">✅</div>
+            <div class="card-value" id="stat-leads-closed">0</div>
+            <div class="card-label">Closed</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section-header">
+          <h2>Quick Actions</h2>
+        </div>
+        <div class="flex gap-2" style="flex-wrap:wrap;margin-bottom:2rem;">
+          <a href="properties.html" class="btn btn-primary btn-sm" data-role="admin">+ Add Property</a>
+          <a href="leads.html" class="btn btn-outline btn-sm" data-role="admin">+ Add Lead</a>
+          <a href="employees.html" class="btn btn-outline btn-sm" data-role="admin">+ Add Employee</a>
+          <a href="attendance.html" class="btn btn-outline btn-sm">Mark Attendance</a>
+        </div>
+
+        <!-- Hot / Interested Leads -->
+        <div class="section-header">
+          <h2>🔥 Hot Leads</h2>
+          <a href="leads.html" class="btn btn-outline btn-sm">View All Leads →</a>
+        </div>
+        <div class="dash-leads-grid" id="hot-leads-grid">
+          <div class="no-data" style="padding:2rem;text-align:center;color:var(--text-muted);">Loading hot leads…</div>
+        </div>
+
+        <!-- Recent Leads with Latest Comment -->
+        <div class="section-header" style="margin-top:2rem;">
+          <h2>📋 Recent Leads</h2>
+          <a href="leads.html" class="btn btn-outline btn-sm">View All →</a>
+        </div>
+        <div class="table-wrapper" style="margin-bottom:2rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Latest Comment</th>
+                <th>Follow-Up</th>
+              </tr>
+            </thead>
+            <tbody id="recent-leads-tbody">
+              <tr><td colspan="6" class="no-data"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Properties Showcase -->
+        <div class="section-header" style="margin-top:2rem;">
+          <h2>🏠 Recent Properties</h2>
+          <a href="properties.html" class="btn btn-outline btn-sm">View All →</a>
+        </div>
+        <div class="dash-properties-grid" id="dash-properties-grid">
+          <div class="no-data" style="padding:2rem;text-align:center;color:var(--text-muted);">Loading properties…</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+
+  <!-- ========== CHANGE PASSWORD MODAL ========== -->
+  <div class="modal-overlay" id="change-password-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Change Password</h3>
+        <button class="modal-close" onclick="closeModal('change-password-modal')">&times;</button>
+      </div>
+      <form id="change-password-form">
+        <div class="form-group">
+          <label for="cp-current">Current Password</label>
+          <input type="password" id="cp-current" class="form-control" placeholder="Enter current password" required>
+        </div>
+        <div class="form-group">
+          <label for="cp-new">New Password</label>
+          <input type="password" id="cp-new" class="form-control" placeholder="Min 6 characters" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="cp-confirm">Confirm New Password</label>
+          <input type="password" id="cp-confirm" class="form-control" placeholder="Re-enter new password" required minlength="6">
+        </div>
+        <p id="cp-error" class="error-text"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('change-password-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
