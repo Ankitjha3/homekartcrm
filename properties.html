@@ -19,12 +19,12 @@
       </div>
       <nav class="sidebar-nav">
         <div class="nav-section">Main</div>
-        <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
-        <a href="properties.html"><span class="nav-icon">🏠</span> Properties</a>
-        <a href="leads.html"><span class="nav-icon">📞</span> Leads</a>
+        <a href="dashboard.html"><i data-lucide="layout-dashboard" class="nav-icon"></i> Dashboard</a>
+        <a href="properties.html"><i data-lucide="home" class="nav-icon"></i> Properties</a>
+        <a href="leads.html"><i data-lucide="phone" class="nav-icon"></i> Leads</a>
         <div class="nav-section" style="margin-top:1rem;">Management</div>
-        <a href="employees.html"><span class="nav-icon">👨‍💼</span> Employees</a>
-        <a href="attendance.html"><span class="nav-icon">📅</span> Attendance</a>
+        <a href="employees.html"><i data-lucide="users" class="nav-icon"></i> Employees</a>
+        <a href="attendance.html"><i data-lucide="calendar-days" class="nav-icon"></i> Attendance</a>
       </nav>
       <div class="sidebar-footer">
         <div class="user-info">
@@ -45,7 +45,7 @@
           <h1 class="page-title">Properties</h1>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-outline btn-sm" onclick="openChangePassword()" style="margin-right:0.5rem;">🔑 Change Password</button>
+          <button class="btn btn-outline btn-sm" onclick="openChangePassword()" style="margin-right:0.5rem;"><i data-lucide="key" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> Change Password</button>
           <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
         </div>
       </header>
@@ -54,13 +54,13 @@
         <!-- Section Header -->
         <div class="section-header">
           <h2>All Properties</h2>
-          <button class="btn btn-primary btn-sm" onclick="openAddProperty()" data-role="admin">+ Add Property</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddProperty()">+ Add Property</button>
         </div>
 
         <!-- Toolbar (Search + Filter) -->
         <div class="toolbar">
           <div class="search-box">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon"><i data-lucide="search" style="width:16px;height:16px;"></i></span>
             <input type="text" id="prop-search" placeholder="Search by title or location…">
           </div>
           <select id="prop-filter-type">
@@ -128,7 +128,7 @@
         <div class="form-group">
           <label>Property Image</label>
           <div class="image-upload-area">
-            <div class="upload-icon">📷</div>
+            <div class="upload-icon"><i data-lucide="camera" style="width:28px;height:28px;margin:0 auto;"></i></div>
             <div class="upload-text">Click or drag to upload image</div>
             <input type="file" id="prop-image" accept="image/*">
           </div>
@@ -150,6 +150,10 @@
   <script src="js/firebase.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/properties.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => { lucide.createIcons(); });
+  </script>
 
   <!-- ========== CHANGE PASSWORD MODAL ========== -->
   <div class="modal-overlay" id="change-password-modal">

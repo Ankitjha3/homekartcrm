@@ -58,13 +58,17 @@ function renderProperties(properties) {
       <td data-label="Price">₹${Number(p.price).toLocaleString("en-IN")}</td>
       <td data-label="Location">${escapeHtml(p.location || "—")}</td>
       <td data-label="Actions">
-        <div class="actions" data-role="admin">
-          <button class="btn-icon" onclick="editProperty('${p.id}')" title="Edit">✎</button>
-          <button class="btn-icon" onclick="deleteProperty('${p.id}')" title="Delete" style="color:var(--danger)">✕</button>
+        <div class="actions">
+          <button class="btn-icon" onclick="editProperty('${p.id}')" title="Edit"><i data-lucide="edit-2" style="width:16px;height:16px;"></i></button>
+          <button class="btn-icon" onclick="deleteProperty('${p.id}')" title="Delete" style="color:var(--danger)"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
         </div>
       </td>
     </tr>
   `).join("");
+
+  if (window.lucide) {
+    setTimeout(() => lucide.createIcons(), 0);
+  }
 }
 
 /**

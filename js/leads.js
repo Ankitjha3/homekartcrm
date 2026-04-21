@@ -142,9 +142,9 @@ function renderLeads(leads) {
       const isOverdue = l.followUpDate < today;
       const isToday = l.followUpDate === today;
       followUp = isOverdue
-        ? `<span style="color:var(--danger);font-weight:600;font-size:0.8rem;">⚠️ ${l.followUpDate}</span>`
+        ? `<span style="color:var(--danger);font-weight:600;font-size:0.8rem;display:inline-flex;align-items:center;gap:4px;"><i data-lucide="alert-triangle" style="width:14px;height:14px;"></i> ${l.followUpDate}</span>`
         : isToday
-        ? `<span style="color:var(--warning);font-weight:600;font-size:0.8rem;">📌 Today</span>`
+        ? `<span style="color:var(--warning);font-weight:600;font-size:0.8rem;display:inline-flex;align-items:center;gap:4px;"><i data-lucide="pin" style="width:14px;height:14px;"></i> Today</span>`
         : `<span style="font-size:0.8rem;">${l.followUpDate}</span>`;
     }
 
@@ -164,34 +164,38 @@ function renderLeads(leads) {
         <td data-label="Follow-Up">${followUp}</td>
         <td data-label="Actions">
           <div class="actions">
-            <button class="btn-icon" onclick="viewLeadDetail('${l.id}')" title="View Details">👁</button>
+            <button class="btn-icon" onclick="viewLeadDetail('${l.id}')" title="View Details"><i data-lucide="eye" style="width:16px;height:16px;"></i></button>
             ${currentLeadRole === "admin" ? `
-              <button class="btn-icon" onclick="editLead('${l.id}')" title="Edit">✎</button>
-              <button class="btn-icon" onclick="deleteLead('${l.id}')" title="Delete" style="color:var(--danger);">✕</button>
+              <button class="btn-icon" onclick="editLead('${l.id}')" title="Edit"><i data-lucide="edit-2" style="width:16px;height:16px;"></i></button>
+              <button class="btn-icon" onclick="deleteLead('${l.id}')" title="Delete" style="color:var(--danger);"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
             ` : (l.assignedTo === currentLeadUserId ? `
-              <button class="btn-icon" onclick="quickUpdateStatus('${l.id}')" title="Update Status">📝</button>
+              <button class="btn-icon" onclick="quickUpdateStatus('${l.id}')" title="Update Status"><i data-lucide="check-square" style="width:16px;height:16px;"></i></button>
             ` : '')}
           </div>
         </td>
       </tr>
     `;
   }).join("");
+
+  if (window.lucide) {
+    setTimeout(() => lucide.createIcons(), 0);
+  }
 }
 
 function getStatusBadge(status) {
   const map = {
-    "New":         { class: "badge-new", icon: "🆕" },
-    "Contacted":   { class: "badge-progress", icon: "📞" },
-    "In Progress": { class: "badge-progress", icon: "⏳" },
-    "Site Visit":  { class: "badge-progress", icon: "🏠" },
-    "Negotiation": { class: "badge-progress", icon: "💰" },
-    "Closed Won":  { class: "badge-closed", icon: "✅" },
-    "Closed Lost": { class: "", icon: "❌", style: "background:#fef2f2;color:#dc2626;border:1px solid #fecaca;" },
-    "Closed":      { class: "badge-closed", icon: "✅" }
+    "New":         { class: "badge-new", iconStr: "sparkles" },
+    "Contacted":   { class: "badge-progress", iconStr: "phone" },
+    "In Progress": { class: "badge-progress", iconStr: "hourglass" },
+    "Site Visit":  { class: "badge-progress", iconStr: "home" },
+    "Negotiation": { class: "badge-progress", iconStr: "banknote" },
+    "Closed Won":  { class: "badge-closed", iconStr: "check-circle" },
+    "Closed Lost": { class: "", iconStr: "x-circle", style: "background:#fef2f2;color:#dc2626;border:1px solid #fecaca;" },
+    "Closed":      { class: "badge-closed", iconStr: "check-circle" }
   };
-  const m = map[status] || { class: "badge-new", icon: "" };
+  const m = map[status] || { class: "badge-new", iconStr: "circle" };
   const style = m.style ? `style="${m.style}"` : "";
-  return `<span class="badge ${m.class}" ${style}>${m.icon} ${status}</span>`;
+  return `<span class="badge ${m.class}" ${style}><i data-lucide="${m.iconStr}" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:2px;"></i> ${status}</span>`;
 }
 
 // ──────────────────────────────────────────
@@ -250,10 +254,10 @@ function viewLeadDetail(id) {
       </div>
     </div>
     <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border-light);display:flex;gap:0.5rem;flex-wrap:wrap;">
-      ${currentLeadRole === "admin" ? `<button class="btn btn-outline btn-sm" onclick="editLead('${id}');closeModal('lead-detail-modal');">✎ Edit</button>` : ''}
-      ${currentLeadRole !== "admin" && lead.assignedTo === currentLeadUserId ? `<button class="btn btn-outline btn-sm" onclick="quickUpdateStatus('${id}')">📝 Update Status</button>` : ''}
-      ${lead.phone ? `<a href="https://wa.me/91${lead.phone}?text=${encodeURIComponent(`Hi ${lead.name}, this is from Homekart. Following up on your property requirement.`)}" target="_blank" class="btn btn-outline btn-sm" style="color:#25d366;border-color:#25d366;">💬 WhatsApp</a>` : ''}
-      ${lead.phone ? `<a href="tel:${lead.phone}" class="btn btn-outline btn-sm">📞 Call</a>` : ''}
+      ${currentLeadRole === "admin" ? `<button class="btn btn-outline btn-sm" onclick="editLead('${id}');closeModal('lead-detail-modal');"><i data-lucide="edit-2" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> Edit</button>` : ''}
+      ${currentLeadRole !== "admin" && lead.assignedTo === currentLeadUserId ? `<button class="btn btn-outline btn-sm" onclick="quickUpdateStatus('${id}')"><i data-lucide="check-square" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> Update Status</button>` : ''}
+      ${lead.phone ? `<a href="https://wa.me/91${lead.phone}?text=${encodeURIComponent(`Hi ${lead.name}, this is from Homekart. Following up on your property requirement.`)}" target="_blank" class="btn btn-outline btn-sm" style="color:#25d366;border-color:#25d366;"><i data-lucide="message-circle" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> WhatsApp</a>` : ''}
+      ${lead.phone ? `<a href="tel:${lead.phone}" class="btn btn-outline btn-sm"><i data-lucide="phone" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> Call</a>` : ''}
     </div>
   `;
 
@@ -269,6 +273,10 @@ function viewLeadDetail(id) {
   }
 
   openModal("lead-detail-modal");
+
+  if (window.lucide) {
+    setTimeout(() => lucide.createIcons(), 0);
+  }
 }
 
 // ──────────────────────────────────────────
@@ -458,8 +466,87 @@ function applyLeadFilters() {
 }
 
 // ──────────────────────────────────────────
-//  EXCEL EXPORT
+//  EXCEL IMPORT & EXPORT
 // ──────────────────────────────────────────
+
+async function importLeadsFromExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (typeof XLSX === "undefined") {
+    showToast("Excel library is loading. Please try again.", "error");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const json = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+      if (json.length === 0) {
+        showToast("The Excel file is empty", "warning");
+        return;
+      }
+
+      let importedCount = 0;
+      let errorCount = 0;
+
+      showToast("Importing leads...", "info");
+
+      for (const row of json) {
+        const normalizedRow = {};
+        for (const key in row) {
+          normalizedRow[key.toString().trim().toLowerCase()] = row[key];
+        }
+
+        const name = normalizedRow["name"] || normalizedRow["lead name"] || "";
+        const phone = normalizedRow["phone"] || normalizedRow["phone number"] || normalizedRow["mobile"] || "";
+        const email = normalizedRow["email"] || "";
+        const requirement = normalizedRow["requirement"] || "";
+        const budget = normalizedRow["budget"] || "";
+        const source = normalizedRow["source"] || "Other";
+        const status = normalizedRow["status"] || "New";
+
+        if (!name) {
+          errorCount++;
+          continue; // Skip without name
+        }
+
+        const leadData = {
+          name: name.toString().trim(),
+          phone: phone.toString().trim(),
+          email: email.toString().trim(),
+          requirement: requirement.toString().trim(),
+          budget: budget.toString().trim(),
+          source: source.toString().trim(),
+          status: status.toString().trim(),
+          assignedTo: "",
+          followUpDate: "",
+          notes: "Imported from Excel",
+          comments: [],
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        await db.collection("leads").add(leadData);
+        importedCount++;
+      }
+
+      showToast(`Imported ${importedCount} leads successfully${errorCount > 0 ? ` (${errorCount} skipped)` : ''}.`, "success");
+      
+    } catch (err) {
+      console.error("Error importing Excel:", err);
+      showToast("Failed to parse Excel file.", "error");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
 
 function exportLeadsToExcel() {
   if (typeof XLSX === "undefined") {

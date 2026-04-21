@@ -128,7 +128,7 @@ function loadHotLeads() {
     if (display.length === 0) {
       grid.innerHTML = `
         <div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--text-muted);background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);">
-          <div style="font-size:1.5rem;margin-bottom:0.5rem;">🎯</div>
+          <div style="margin-bottom:0.5rem;display:flex;justify-content:center;color:var(--primary);"><i data-lucide="target" style="width:32px;height:32px;"></i></div>
           No hot leads right now. All caught up!
         </div>`;
       return;
@@ -142,11 +142,11 @@ function loadHotLeads() {
 
       let followUpHtml = "";
       if (isOverdue) {
-        followUpHtml = `<div style="color:var(--danger);font-weight:600;font-size:0.75rem;margin-top:0.5rem;">⚠️ Overdue: ${l.followUpDate}</div>`;
+        followUpHtml = `<div style="color:var(--danger);font-weight:600;font-size:0.75rem;margin-top:0.5rem;display:flex;align-items:center;gap:4px;"><i data-lucide="alert-triangle" style="width:14px;height:14px;"></i> Overdue: ${l.followUpDate}</div>`;
       } else if (isToday) {
-        followUpHtml = `<div style="color:var(--warning);font-weight:600;font-size:0.75rem;margin-top:0.5rem;">📌 Follow-up Today</div>`;
+        followUpHtml = `<div style="color:var(--warning);font-weight:600;font-size:0.75rem;margin-top:0.5rem;display:flex;align-items:center;gap:4px;"><i data-lucide="pin" style="width:14px;height:14px;"></i> Follow-up Today</div>`;
       } else if (l.followUpDate) {
-        followUpHtml = `<div style="color:var(--text-muted);font-size:0.75rem;margin-top:0.5rem;">📅 ${l.followUpDate}</div>`;
+        followUpHtml = `<div style="color:var(--text-muted);font-size:0.75rem;margin-top:0.5rem;display:flex;align-items:center;gap:4px;"><i data-lucide="calendar" style="width:14px;height:14px;"></i> ${l.followUpDate}</div>`;
       }
 
       // Get latest comment
@@ -170,12 +170,16 @@ function loadHotLeads() {
             ${statusBadge}
           </div>
           ${l.requirement ? `<div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.35rem;">${escapeHtml(l.requirement.substring(0, 60))}${l.requirement.length > 60 ? "…" : ""}</div>` : ""}
-          ${l.budget ? `<div style="font-size:0.78rem;color:var(--text-muted);">💰 ${escapeHtml(l.budget)}</div>` : ""}
-          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.25rem;">👤 ${escapeHtml(assigneeName)}</div>
+          ${l.budget ? `<div style="font-size:0.78rem;color:var(--text-muted);display:flex;align-items:center;gap:4px;"><i data-lucide="banknote" style="width:14px;height:14px;"></i> ${escapeHtml(l.budget)}</div>` : ""}
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.25rem;display:flex;align-items:center;gap:4px;"><i data-lucide="user" style="width:14px;height:14px;"></i> ${escapeHtml(assigneeName)}</div>
           ${followUpHtml}
           ${commentHtml}
         </div>`;
     }).join("");
+
+    if (window.lucide) {
+      setTimeout(() => lucide.createIcons(), 0);
+    }
   });
 }
 
@@ -219,9 +223,9 @@ function loadRecentLeads() {
         const isOverdue = l.followUpDate < today;
         const isToday = l.followUpDate === today;
         followUp = isOverdue
-          ? `<span style="color:var(--danger);font-weight:600;font-size:0.8rem;">⚠️ ${l.followUpDate}</span>`
+          ? `<span style="color:var(--danger);font-weight:600;font-size:0.8rem;display:inline-flex;align-items:center;gap:2px;"><i data-lucide="alert-triangle" style="width:12px;height:12px;"></i> ${l.followUpDate}</span>`
           : isToday
-          ? `<span style="color:var(--warning);font-weight:600;font-size:0.8rem;">📌 Today</span>`
+          ? `<span style="color:var(--warning);font-weight:600;font-size:0.8rem;display:inline-flex;align-items:center;gap:2px;"><i data-lucide="pin" style="width:12px;height:12px;"></i> Today</span>`
           : `<span style="font-size:0.8rem;">${l.followUpDate}</span>`;
       }
 
@@ -230,8 +234,8 @@ function loadRecentLeads() {
       if (l.comments && l.comments.length > 0) {
         const latest = l.comments[l.comments.length - 1];
         commentHtml = `
-          <div style="font-size:0.78rem;color:var(--text-secondary);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(latest.text || "")}">
-            💬 ${escapeHtml((latest.text || "").substring(0, 50))}${(latest.text || "").length > 50 ? "…" : ""}
+          <div style="font-size:0.78rem;color:var(--text-secondary);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:4px;" title="${escapeHtml(latest.text || "")}">
+            <i data-lucide="message-square" style="width:12px;height:12px;flex-shrink:0;"></i> ${escapeHtml((latest.text || "").substring(0, 50))}${(latest.text || "").length > 50 ? "…" : ""}
           </div>
           <div style="font-size:0.68rem;color:var(--text-muted);">${escapeHtml(latest.by || "")} · ${latest.date || ""}</div>`;
       }
@@ -249,6 +253,10 @@ function loadRecentLeads() {
           <td data-label="Follow-Up">${followUp}</td>
         </tr>`;
     }).join("");
+
+    if (window.lucide) {
+      setTimeout(() => lucide.createIcons(), 0);
+    }
   });
 }
 
@@ -279,7 +287,7 @@ function loadRecentProperties() {
     if (recent.length === 0) {
       grid.innerHTML = `
         <div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--text-muted);background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);">
-          <div style="font-size:1.5rem;margin-bottom:0.5rem;">🏠</div>
+          <div style="margin-bottom:0.5rem;display:flex;justify-content:center;color:var(--primary);"><i data-lucide="home" style="width:32px;height:32px;"></i></div>
           No properties added yet.
           <a href="properties.html" style="color:var(--info);margin-left:0.25rem;">Add one →</a>
         </div>`;
@@ -296,17 +304,21 @@ function loadRecentProperties() {
           <div class="dash-property-img">
             ${p.imageUrl
               ? `<img src="${p.imageUrl}" alt="${escapeHtml(p.title)}">`
-              : `<div class="dash-property-noimg">🏠</div>`
+              : `<div class="dash-property-noimg"><i data-lucide="image" style="width:32px;height:32px;"></i></div>`
             }
             <div class="dash-property-type">${typeBadge}</div>
           </div>
           <div class="dash-property-info">
             <div class="dash-property-title">${escapeHtml(p.title)}</div>
             <div class="dash-property-price">₹${Number(p.price || 0).toLocaleString("en-IN")}</div>
-            ${p.location ? `<div class="dash-property-location">📍 ${escapeHtml(p.location)}</div>` : ""}
+            ${p.location ? `<div class="dash-property-location" style="display:flex;align-items:center;gap:4px;"><i data-lucide="map-pin" style="width:12px;height:12px;"></i> ${escapeHtml(p.location)}</div>` : ""}
           </div>
         </div>`;
     }).join("");
+
+    if (window.lucide) {
+      setTimeout(() => lucide.createIcons(), 0);
+    }
   });
 }
 
@@ -316,18 +328,18 @@ function loadRecentProperties() {
 
 function getDashStatusBadge(status) {
   const map = {
-    "New":         { class: "badge-new", icon: "🆕" },
-    "Contacted":   { class: "badge-progress", icon: "📞" },
-    "In Progress": { class: "badge-progress", icon: "⏳" },
-    "Site Visit":  { class: "badge-progress", icon: "🏠" },
-    "Negotiation": { class: "badge-progress", icon: "💰" },
-    "Closed Won":  { class: "badge-closed", icon: "✅" },
-    "Closed Lost": { class: "", icon: "❌", style: "background:#fef2f2;color:#dc2626;border:1px solid #fecaca;" },
-    "Closed":      { class: "badge-closed", icon: "✅" }
+    "New":         { class: "badge-new", iconStr: "sparkles" },
+    "Contacted":   { class: "badge-progress", iconStr: "phone" },
+    "In Progress": { class: "badge-progress", iconStr: "hourglass" },
+    "Site Visit":  { class: "badge-progress", iconStr: "home" },
+    "Negotiation": { class: "badge-progress", iconStr: "banknote" },
+    "Closed Won":  { class: "badge-closed", iconStr: "check-circle" },
+    "Closed Lost": { class: "", iconStr: "x-circle", style: "background:#fef2f2;color:#dc2626;border:1px solid #fecaca;" },
+    "Closed":      { class: "badge-closed", iconStr: "check-circle" }
   };
-  const m = map[status] || { class: "badge-new", icon: "" };
+  const m = map[status] || { class: "badge-new", iconStr: "circle" };
   const style = m.style ? `style="${m.style}"` : "";
-  return `<span class="badge ${m.class}" ${style}>${m.icon} ${status}</span>`;
+  return `<span class="badge ${m.class}" ${style}><i data-lucide="${m.iconStr}" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:2px;"></i> ${status}</span>`;
 }
 
 function escapeHtml(str) {

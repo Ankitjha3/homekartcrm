@@ -39,16 +39,16 @@ service cloud.firestore {
     // ──────────────────────────────────────
     //  PROPERTIES
     //  - Everyone can read
-    //  - Only admin can add, edit, delete
+    //  - Authenticated users (staff/admin) can add, edit, delete
     //  - Validate image URL is from Cloudinary
     // ──────────────────────────────────────
     match /properties/{propertyId} {
       allow read: if isAuth();
-      allow create, update: if isAdmin()
+      allow create, update: if isAuth()
                             && request.resource.data.keys().hasAll(['title', 'type', 'price'])
                             && (!request.resource.data.keys().hasAny(['imageUrl']) 
                                 || isValidImageUrl(request.resource.data.imageUrl));
-      allow delete: if isAdmin();
+      allow delete: if isAuth();
     }
 
     // ──────────────────────────────────────

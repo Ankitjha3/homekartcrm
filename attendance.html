@@ -19,12 +19,12 @@
       </div>
       <nav class="sidebar-nav">
         <div class="nav-section">Main</div>
-        <a href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
-        <a href="properties.html"><span class="nav-icon">🏠</span> Properties</a>
-        <a href="leads.html"><span class="nav-icon">📞</span> Leads</a>
+        <a href="dashboard.html"><i data-lucide="layout-dashboard" class="nav-icon"></i> Dashboard</a>
+        <a href="properties.html"><i data-lucide="home" class="nav-icon"></i> Properties</a>
+        <a href="leads.html"><i data-lucide="phone" class="nav-icon"></i> Leads</a>
         <div class="nav-section" style="margin-top:1rem;">Management</div>
-        <a href="employees.html"><span class="nav-icon">👨‍💼</span> Employees</a>
-        <a href="attendance.html"><span class="nav-icon">📅</span> Attendance</a>
+        <a href="employees.html"><i data-lucide="users" class="nav-icon"></i> Employees</a>
+        <a href="attendance.html"><i data-lucide="calendar-days" class="nav-icon"></i> Attendance</a>
       </nav>
       <div class="sidebar-footer">
         <div class="user-info">
@@ -45,7 +45,7 @@
           <h1 class="page-title">Attendance</h1>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-outline btn-sm" onclick="openChangePassword()" style="margin-right:0.5rem;">🔑 Change Password</button>
+          <button class="btn btn-outline btn-sm" onclick="openChangePassword()" style="margin-right:0.5rem;"><i data-lucide="key" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:4px;"></i> Change Password</button>
           <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
         </div>
       </header>
@@ -57,7 +57,7 @@
         <!-- ═══════════════════════════════════ -->
         <div id="employee-checkin-section" style="display:none;">
           <div class="section-header">
-            <h2>📸 Daily Check-In</h2>
+            <h2 style="display:flex;align-items:center;gap:0.5rem;"><i data-lucide="camera" style="color:var(--primary);"></i> Daily Check-In</h2>
           </div>
 
           <!-- Check-in Status Card -->
@@ -74,13 +74,13 @@
                 <img id="selfie-preview" alt="Selfie Preview">
               </div>
             </div>
-            <div id="location-info" style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-muted);">
-              📍 Fetching your location…
+            <div id="location-info" style="margin-top:0.75rem;font-size:0.82rem;color:var(--text-muted);display:flex;align-items:center;gap:0.25rem;">
+              <i data-lucide="map-pin" style="width:14px;height:14px;"></i> Fetching your location…
             </div>
             <div class="flex gap-1" style="margin-top:1rem;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" id="btn-capture" onclick="captureSelfie()">📷 Capture Selfie</button>
-              <button class="btn btn-outline btn-sm" id="btn-retake" onclick="retakeSelfie()" style="display:none;">🔄 Retake</button>
-              <button class="btn btn-success btn-sm" id="btn-submit-checkin" onclick="submitCheckin()" style="display:none;">✓ Submit Check-In</button>
+              <button class="btn btn-primary btn-sm" id="btn-capture" onclick="captureSelfie()"><i data-lucide="camera" style="width:14px;height:14px;margin-right:4px;"></i> Capture Selfie</button>
+              <button class="btn btn-outline btn-sm" id="btn-retake" onclick="retakeSelfie()" style="display:none;"><i data-lucide="refresh-cw" style="width:14px;height:14px;margin-right:4px;"></i> Retake</button>
+              <button class="btn btn-success btn-sm" id="btn-submit-checkin" onclick="submitCheckin()" style="display:none;"><i data-lucide="check" style="width:14px;height:14px;margin-right:4px;"></i> Submit Check-In</button>
               <button class="btn btn-outline btn-sm" onclick="cancelCamera()">Cancel</button>
             </div>
           </div>
@@ -93,7 +93,7 @@
 
           <!-- Pending Check-Ins -->
           <div class="section-header">
-            <h2>🕐 Pending Check-Ins</h2>
+            <h2 style="display:flex;align-items:center;gap:0.5rem;"><i data-lucide="clock" style="color:var(--warning);"></i> Pending Check-Ins</h2>
             <div class="flex items-center gap-1">
               <input type="date" id="admin-date-filter" class="form-control" style="max-width:180px;">
             </div>
@@ -105,7 +105,7 @@
 
           <!-- Approved / All Records -->
           <div class="section-header" style="margin-top:2.5rem;">
-            <h2>✅ Today's Attendance</h2>
+            <h2 style="display:flex;align-items:center;gap:0.5rem;"><i data-lucide="calendar-check" style="color:var(--success);"></i> Today's Attendance</h2>
           </div>
 
           <div class="table-wrapper">
@@ -185,5 +185,9 @@
   <script src="js/firebase.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/attendance.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => { lucide.createIcons(); });
+  </script>
 </body>
 </html>

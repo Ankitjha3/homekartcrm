@@ -131,10 +131,14 @@ function showToast(message, type = "info") {
   const toast = document.createElement("div");
   toast.className = `toast ${type}`;
   toast.innerHTML = `
-    <span>${type === "success" ? "✓" : type === "error" ? "✕" : "ℹ"}</span>
+    <span style="display:flex;">${type === "success" ? '<i data-lucide="check-circle" style="width:16px;height:16px;"></i>' : type === "error" ? '<i data-lucide="x-circle" style="width:16px;height:16px;"></i>' : '<i data-lucide="info" style="width:16px;height:16px;"></i>'}</span>
     <span>${message}</span>
   `;
   container.appendChild(toast);
+
+  if (window.lucide) {
+    lucide.createIcons();
+  }
 
   setTimeout(() => {
     toast.style.opacity = "0";

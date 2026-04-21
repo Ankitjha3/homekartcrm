@@ -55,15 +55,19 @@ function renderEmployees(employees) {
         <td data-label="Email">${escapeHtml(emp.email || "—")}</td>
         <td data-label="Phone">${escapeHtml(emp.phone || "—")}</td>
         <td data-label="Role">${roleBadge}</td>
-        <td data-label="Actions">
+      <td data-label="Actions">
           <div class="actions" data-role="admin">
-            <button class="btn-icon" onclick="editEmployee('${emp.id}')" title="Edit">✎</button>
-            <button class="btn-icon" onclick="deleteEmployee('${emp.id}')" title="Delete" style="color:var(--danger)">✕</button>
+            <button class="btn-icon" onclick="editEmployee('${emp.id}')" title="Edit"><i data-lucide="edit-2" style="width:16px;height:16px;"></i></button>
+            <button class="btn-icon" onclick="deleteEmployee('${emp.id}')" title="Delete" style="color:var(--danger)"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
           </div>
         </td>
       </tr>
     `;
   }).join("");
+
+  if (window.lucide) {
+    setTimeout(() => lucide.createIcons(), 0);
+  }
 }
 
 /**

@@ -72,7 +72,7 @@ function loadMyCheckinStatus() {
         // No check-in today
         statusEl.innerHTML = `
           <div class="checkin-not-done">
-            <div style="font-size:2.5rem;margin-bottom:0.75rem;">📸</div>
+            <div style="margin-bottom:0.75rem;color:var(--primary);"><i data-lucide="camera" style="width:40px;height:40px;"></i></div>
             <h3 style="margin-bottom:0.5rem;">You haven't checked in today</h3>
             <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.5rem;">
               Take a selfie and share your location to mark your attendance.
@@ -101,9 +101,9 @@ function loadMyCheckinStatus() {
               ${data.selfieUrl ? `<img src="${data.selfieUrl}" style="width:80px;height:80px;object-fit:cover;border-radius:12px;border:1px solid var(--border-light);" alt="Selfie">` : ''}
               <div>
                 <h3 style="margin-bottom:0.35rem;">Today's Check-In ${statusBadge}</h3>
-                <p style="color:var(--text-muted);font-size:0.85rem;">🕐 ${time}</p>
+                <p style="color:var(--text-muted);font-size:0.85rem;display:flex;align-items:center;gap:4px;"><i data-lucide="clock" style="width:14px;height:14px;"></i> ${time}</p>
                 <p style="font-size:0.85rem;margin-top:0.25rem;">${mapLink}</p>
-                ${data.locationAddress ? `<p style="font-size:0.82rem;color:var(--text-secondary);margin-top:0.2rem;">📍 ${escapeHtml(data.locationAddress)}</p>` : ''}
+                ${data.locationAddress ? `<p style="font-size:0.82rem;color:var(--text-secondary);margin-top:0.2rem;display:flex;align-items:center;gap:4px;"><i data-lucide="map-pin" style="width:14px;height:14px;"></i> ${escapeHtml(data.locationAddress)}</p>` : ''}
               </div>
             </div>
           </div>
@@ -113,6 +113,10 @@ function loadMyCheckinStatus() {
       console.error("Error loading check-in status:", err);
       statusEl.innerHTML = `<p style="color:var(--danger);">Failed to load check-in status. Please refresh.</p>`;
     });
+
+  if (window.lucide) {
+    setTimeout(() => lucide.createIcons(), 0);
+  }
 }
 
 /** Start the check-in process — open camera + get location */
@@ -365,7 +369,7 @@ function renderPendingCheckins(checkins) {
           }
           <div class="checkin-review-info">
             <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">${escapeHtml(c.employeeName)}</div>
-            <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">🕐 ${c.checkinTime}</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;display:flex;align-items:center;gap:4px;"><i data-lucide="clock" style="width:12px;height:12px;"></i> ${c.checkinTime}</div>
             <div style="font-size:0.82rem;margin-top:0.2rem;">
               <a href="${mapLink}" target="_blank" style="color:var(--info);font-weight:500;">📍 View on Map</a>
             </div>
@@ -380,6 +384,10 @@ function renderPendingCheckins(checkins) {
       </div>
     `;
   }).join("");
+
+  if (window.lucide) {
+    setTimeout(() => lucide.createIcons(), 0);
+  }
 }
 
 /** Render all records table */
@@ -421,15 +429,19 @@ function renderAllRecords(records) {
         <td data-label="Actions">
           <div class="actions">
             ${c.status === "pending" ? `
-              <button class="btn-icon" onclick="approveCheckin('${c.id}')" title="Approve" style="color:var(--success);">✓</button>
-              <button class="btn-icon" onclick="rejectCheckin('${c.id}')" title="Reject" style="color:var(--danger);">✕</button>
+              <button class="btn-icon" onclick="approveCheckin('${c.id}')" title="Approve" style="color:var(--success);"><i data-lucide="check" style="width:16px;height:16px;"></i></button>
+              <button class="btn-icon" onclick="rejectCheckin('${c.id}')" title="Reject" style="color:var(--danger);"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
             ` : ''}
-            <a href="https://wa.me/?text=${whatsappText}" target="_blank" class="btn-icon" title="Share via WhatsApp" style="color:#25d366;">💬</a>
+            <a href="https://wa.me/?text=${whatsappText}" target="_blank" class="btn-icon" title="Share via WhatsApp" style="color:#25d366;"><i data-lucide="message-circle" style="width:16px;height:16px;"></i></a>
           </div>
         </td>
       </tr>
     `;
   }).join("");
+
+  if (window.lucide) {
+    setTimeout(() => lucide.createIcons(), 0);
+  }
 }
 
 // Store all check-ins data for modal reference
